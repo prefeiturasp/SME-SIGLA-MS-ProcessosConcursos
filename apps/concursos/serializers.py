@@ -44,6 +44,13 @@ DESCRICOES_CONCURSO = {
             "último."
         )
     },
+    "passo": {
+        "help_text": (
+            "Passo atual do fluxo de cadastro do concurso: `1` "
+            "(Identificação), `2` (Publicações e resultados) ou `3` "
+            "(Vigência)."
+        )
+    },
     "data_autorizacao": {"help_text": "Data de autorização do concurso."},
     "data_abertura": {"help_text": "Data de abertura do concurso."},
     "classificacao_final": {"help_text": "Data da classificação final."},
@@ -125,6 +132,7 @@ class ConcursoSerializer(serializers.ModelSerializer):
             "banca_responsavel",
             "status",
             "situacao",
+            "passo",
             "data_autorizacao",
             "data_abertura",
             "classificacao_final",
@@ -209,6 +217,7 @@ class ConcursoListSerializer(serializers.ModelSerializer):
             "banca_responsavel",
             "status",
             "situacao",
+            "passo",
         ]
         extra_kwargs = DESCRICOES_CONCURSO
 

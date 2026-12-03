@@ -20,6 +20,7 @@ def test_concurso_tem_campos_esperados():
         "banca_responsavel",
         "status",
         "situacao",
+        "passo",
         "data_autorizacao",
         "data_abertura",
         "classificacao_final",
@@ -48,6 +49,7 @@ def test_concurso_novos_campos_defaults():
     concurso = Concurso.objects.create(nome="Concurso Novos Campos")
     assert concurso.status == "ATIVO"
     assert concurso.situacao == "INCOMPLETO"
+    assert concurso.passo == 1
     assert concurso.banca_responsavel == ""
     assert concurso.numero_processo == ""
     assert concurso.data_autorizacao is None
