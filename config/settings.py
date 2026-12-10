@@ -404,18 +404,21 @@ ELASTIC_APM = {
 }
 
 # MS URLs e API Keys
-API_KEY = os.environ["API_KEY"]
+API_KEY = os.environ.get("API_KEY", "api-key-processos-concursos")
 API_KEY_HEADER = os.environ.get("API_KEY_HEADER", "X-API-Key")
 
 SMEINTEGRACAO_API_URL = os.environ.get("SMEINTEGRACAO_API_URL", "").rstrip("/")
 SMEINTEGRACAO_API_TOKEN = os.environ.get("SMEINTEGRACAO_API_TOKEN", "")
 
 ESCOLHAS_API_URL = os.environ.get("ESCOLHAS_API_URL", "").rstrip("/")
-ESCOLHAS_API_KEY = os.environ["ESCOLHAS_API_KEY"]
+ESCOLHAS_API_KEY = os.environ.get("ESCOLHAS_API_KEY", "api-key-escolhas")
 
 MS_URL = os.environ.get("MS_URL", "").rstrip("/")
 
-JWT_SIGNING_KEY = os.environ["JWT_SIGNING_KEY"]
+JWT_SIGNING_KEY = os.environ.get(
+    "JWT_SIGNING_KEY",
+    os.environ.get("SECRET_KEY", "fallback-só-dev"),
+)
 
 SIMPLE_JWT = {
     "SIGNING_KEY": JWT_SIGNING_KEY,
