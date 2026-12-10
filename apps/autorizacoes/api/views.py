@@ -4,7 +4,6 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import viewsets
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -30,7 +29,6 @@ class AutorizacaoPublicadaViewSet(viewsets.ModelViewSet):
     queryset = AutorizacaoPublicada.objects.select_related("cargo")
     lookup_field = "uuid"
     serializer_class = AutorizacaoPublicadaSerializer
-    permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ["cargo__codigo", "cargo__uuid"]
     search_fields = ["observacao"]
@@ -42,8 +40,6 @@ class AutorizacaoPublicadaViewSet(viewsets.ModelViewSet):
 @extend_schema_view(**OPERACOES_EXTRACAO_DADOS)
 class ExtracaoDadosViewSet(viewsets.ViewSet):
     """ViewSet de autorizações publicadas para extração de dados."""
-
-    permission_classes = [AllowAny]
 
     def create(self, request: Request) -> Response:
         """Recebe filtros e retorna a Extração de Dados agregada."""
