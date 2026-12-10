@@ -18,10 +18,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Adiciona a pasta 'apps' ao sys.path do Python
 sys.path.insert(0, os.path.join(BASE_DIR, "apps"))
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY", "django-insecure-your-secret-key-here"
-)
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+SECRET_KEY = os.environ["SECRET_KEY"]
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
@@ -104,7 +102,7 @@ else:
             "ENGINE": DB_ENGINE,
             "NAME": os.environ.get("DB_NAME", "db_sigla"),
             "USER": os.environ.get("DB_USER", "postgres"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "postgres"),
+            "PASSWORD": os.environ["DB_PASSWORD"],
             "HOST": os.environ.get("DB_HOST", "localhost"),
             "PORT": os.environ.get("DB_PORT", "5432"),
         }
@@ -150,8 +148,13 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # CORS settings
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+]
 
 # DRF settings
 REST_FRAMEWORK = {
@@ -168,11 +171,10 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.BasicAuthentication",
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-        # "sigla_sdk.autenticacao.authentication.ApiKeyAuthentication",
+        "sigla_sdk.autenticacao.authentication.ApiKeyAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
-        # "rest_framework.permissions.IsAuthenticated",
-        "rest_framework.permissions.AllowAny",
+        "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
@@ -185,11 +187,11 @@ extração de dados dessas autorizações.
 ## Autenticação
 
 Envie o token **JWT** emitido pelo microsserviço de usuários no header
-`Authorization: Bearer <token>`. Também são aceitos HTTP Basic e a sessão
-do Django Admin. Só criar, alterar e excluir **cargos** exige usuário
-autenticado; as demais rotas atendem chamadas sem credencial. Uma
-credencial **inválida** é recusada com **403** em qualquer rota: o serviço
-não responde 401.
+`Authorization: Bearer <token>`. Também são aceitos HTTP Basic, a sessão
+do Django Admin e a chave **X-API-Key** entre microsserviços. Todas as
+rotas exigem autenticação, exceto leitura de cargos
+(`IsAuthenticatedOrReadOnly`). Uma credencial **inválida** é recusada com
+**403** em qualquer rota: o serviço não responde 401.
 
 ## Erros
 
@@ -258,14 +260,14 @@ SPECTACULAR_SETTINGS = {
                     "SIGLA, enviado em `Authorization: Bearer <token>`."
                 ),
             },
-            # "ApiKeyAuth": {
-            #     "type": "apiKey",
-            #     "in": "header",
-            #     "name": "X-API-Key",
-            # },
+            "ApiKeyAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+            },
         }
     },
-    # "SECURITY": [{"ApiKeyAuth": []}],
+    "SECURITY": [{"jwtAuth": []}, {"ApiKeyAuth": []}],
     "SERVE_AUTHENTICATION": [
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.BasicAuthentication",
@@ -374,8 +376,24 @@ ELASTIC_APM = {
     ),
     "RECORDING": True,
     "TRANSACTIONS_ROOT_UNNAMED": True,
-    "CAPTURE_BODY": "all",
-    "CAPTURE_HEADERS": True,
+    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "off"),
+    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "0")
+    == "1",
+    "SANITIZE_FIELD_NAMES": [
+        "password",
+        "passwd",
+        "pwd",
+        "secret",
+        "token",
+        "authorization",
+        "api_key",
+        "apikey",
+        "access_token",
+        "refresh_token",
+        "credit_card",
+        "senha",
+        "x-api-key",
+    ],
     "CAPTURE_ERRORS": True,
     "CAPTURE_PERFORMANCE": True,
     "CAPTURE_TRANSACTIONS": True,
@@ -385,21 +403,18 @@ ELASTIC_APM = {
 }
 
 # MS URLs e API Keys
-API_KEY = os.environ.get("API_KEY", "api-key-processos-concursos")
+API_KEY = os.environ["API_KEY"]
 API_KEY_HEADER = os.environ.get("API_KEY_HEADER", "X-API-Key")
 
 SMEINTEGRACAO_API_URL = os.environ.get("SMEINTEGRACAO_API_URL", "").rstrip("/")
 SMEINTEGRACAO_API_TOKEN = os.environ.get("SMEINTEGRACAO_API_TOKEN", "")
 
 ESCOLHAS_API_URL = os.environ.get("ESCOLHAS_API_URL", "").rstrip("/")
-ESCOLHAS_API_KEY = os.environ.get("ESCOLHAS_API_KEY", "api-key-escolhas")
+ESCOLHAS_API_KEY = os.environ["ESCOLHAS_API_KEY"]
 
 MS_URL = os.environ.get("MS_URL", "").rstrip("/")
 
-JWT_SIGNING_KEY = os.environ.get(
-    "JWT_SIGNING_KEY",
-    os.environ.get("SECRET_KEY", "fallback-só-dev"),
-)
+JWT_SIGNING_KEY = os.environ["JWT_SIGNING_KEY"]
 
 SIMPLE_JWT = {
     "SIGNING_KEY": JWT_SIGNING_KEY,
