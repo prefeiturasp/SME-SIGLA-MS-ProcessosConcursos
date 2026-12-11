@@ -1,13 +1,13 @@
-# Docker Setup para Processos de Convocação
+# Docker Setup para Processos de Concursos
 
 Este projeto inclui uma configuração Docker Compose com PostgreSQL para desenvolvimento.
 
-## 🐳 Configuração do Docker
+## Configuração do Docker
 
 ### 1. Iniciar os serviços
 
 ```bash
-# Iniciar PostgreSQL e pgAdmin
+# Iniciar PostgreSQL
 docker-compose up -d
 
 # Verificar se os containers estão rodando
@@ -26,15 +26,15 @@ Edite o arquivo `.env` com suas configurações:
 
 ```env
 # Django Settings
-SECRET_KEY=sua-chave-secreta-aqui
-DEBUG=True
+SECRET_KEY=gere-uma-chave-aqui
+DEBUG=False
 ALLOWED_HOSTS=localhost,127.0.0.1
 
 # Database Settings
 DB_ENGINE=django.db.backends.postgresql
-DB_NAME=convocacao_db
-DB_USER=convocacao_user
-DB_PASSWORD=convocacao_pass
+DB_NAME=concursos
+DB_USER=postgres
+DB_PASSWORD=sua-senha-aqui
 DB_HOST=localhost
 DB_PORT=5432
 ```
@@ -47,9 +47,6 @@ pip install -r requirements/local.txt
 
 # Para produção
 pip install -r requirements/production.txt
-
-# Ou usar o arquivo padrão (desenvolvimento)
-pip install -r requirements.txt
 ```
 
 ### 4. Executar migrações
@@ -65,32 +62,16 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-## 📊 Acessos
+## Acessos
 
 ### PostgreSQL
 - **Host**: localhost
 - **Porta**: 5432
 - **Database**: concursos
 - **Usuário**: postgres
-- **Senha**: postgres
+- **Senha**: valor de `DB_PASSWORD` no `.env`
 
-### pgAdmin (Interface Web)
-- **URL**: http://localhost:8080
-- **Email**: admin@convocacao.com
-- **Senha**: admin123
-
-Para conectar o pgAdmin ao PostgreSQL:
-1. Acesse http://localhost:8080
-2. Faça login com as credenciais acima
-3. Adicione um novo servidor:
-   - **Name**: Convocacao DB
-   - **Host**: db (nome do container)
-   - **Port**: 5432
-   - **Database**: concursos
-   - **Username**: postgres
-   - **Password**: postgres
-
-## 🛠️ Comandos úteis
+## Comandos úteis
 
 ```bash
 # Parar os serviços
@@ -101,23 +82,22 @@ docker-compose down -v
 
 # Ver logs
 docker-compose logs db
-docker-compose logs pgadmin
 
 # Acessar o container do PostgreSQL
 docker-compose exec db psql -U postgres -d concursos
 ```
 
-## 🔧 Configurações do PostgreSQL
+## Configurações do PostgreSQL
 
 O container PostgreSQL está configurado com:
 - **Versão**: PostgreSQL 17
 - **Database**: concursos
 - **Usuário**: postgres
-- **Senha**: postgres
-- **Porta**: 5432
+- **Senha**: via `DB_PASSWORD` no `.env`
+- **Porta**: `127.0.0.1:5432` (só localhost)
 - **Persistência**: Volume `postgres_data`
 
-## 🚀 Desenvolvimento
+## Desenvolvimento
 
 Com o banco rodando, você pode:
 
@@ -131,4 +111,4 @@ python manage.py runserver
    - Use o superusuário criado
 
 3. Testar a API:
-   - URL: http://localhost:8000/api/ 
+   - URL: http://localhost:8000/api/
