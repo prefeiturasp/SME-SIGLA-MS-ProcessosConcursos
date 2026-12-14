@@ -27,7 +27,7 @@ def criar_autorizacao(
     return AutorizacaoPublicada.objects.create(cargo=cargo, **defaults)
 
 
-def test_list_autorizacoes_publicadas_success(api_client):
+def test_list_autorizacoes_publicadas_success(authenticated_client):
     """Verifica list autorizacoes publicadas success."""
     cargo_a = Cargo.objects.create(nome="Cargo A")
     cargo_b = Cargo.objects.create(nome="Cargo B")
@@ -35,7 +35,7 @@ def test_list_autorizacoes_publicadas_success(api_client):
     criar_autorizacao(cargo_b, autorizacoes=1)
 
     url = reverse("autorizacao-publicada-list")
-    resp = api_client.get(url)
+    resp = authenticated_client.get(url)
     assert resp.status_code == status.HTTP_200_OK
     # paginado: espera 'results'
     assert "results" in resp.data
@@ -43,7 +43,9 @@ def test_list_autorizacoes_publicadas_success(api_client):
     assert len(resp.data["results"]) == 2
 
 
-def test_list_autorizacoes_publicadas_filter_by_cargo_codigo(api_client):
+def test_list_autorizacoes_publicadas_filter_by_cargo_codigo(
+    authenticated_client,
+):
     """Verifica list autorizacoes publicadas filter by cargo codigo."""
     cargo_a = Cargo.objects.create(nome="Cargo A", codigo=1001)
     cargo_b = Cargo.objects.create(nome="Cargo B", codigo=1002)
@@ -51,7 +53,7 @@ def test_list_autorizacoes_publicadas_filter_by_cargo_codigo(api_client):
     criar_autorizacao(cargo_b)
 
     url = reverse("autorizacao-publicada-list")
-    resp = api_client.get(url, {"cargo__codigo": 1001})
+    resp = authenticated_client.get(url, {"cargo__codigo": 1001})
     assert resp.status_code == status.HTTP_200_OK
     assert resp.data["count"] == 1
     item = resp.data["results"][0]
@@ -61,19 +63,19 @@ def test_list_autorizacoes_publicadas_filter_by_cargo_codigo(api_client):
     assert "autorizacoes" in item
 
 
-def test_retrieve_autorizacao_publicada_success(api_client):
+def test_retrieve_autorizacao_publicada_success(authenticated_client):
     """Verifica retrieve autorizacao publicada success."""
     cargo = Cargo.objects.create(nome="Cargo A")
     obj = criar_autorizacao(cargo)
 
     url = reverse("autorizacao-publicada-detail", kwargs={"uuid": obj.uuid})
-    resp = api_client.get(url)
+    resp = authenticated_client.get(url)
     assert resp.status_code == status.HTTP_200_OK
     assert resp.data["uuid"] == str(obj.uuid)
     assert "autorizacoes" in resp.data
 
 
-def test_create_autorizacao_publicada_success_with_cargo(api_client):
+def test_create_autorizacao_publicada_success_with_cargo(authenticated_client):
     """Verifica create autorizacao publicada success with cargo."""
     cargo = Cargo.objects.create(nome="Cargo X")
     url = reverse("autorizacao-publicada-list")
@@ -83,21 +85,21 @@ def test_create_autorizacao_publicada_success_with_cargo(api_client):
         "data_autorizacao": "2026-01-29",
         "observacao": "Criado via teste",
     }
-    resp = api_client.post(url, payload, format="json")
+    resp = authenticated_client.post(url, payload, format="json")
     assert resp.status_code == status.HTTP_201_CREATED
     created = AutorizacaoPublicada.objects.get(uuid=resp.data["uuid"])
     assert created.cargo == cargo
     assert created.autorizacoes == 5
 
 
-def test_create_autorizacao_publicada_invalid_cargo(api_client):
+def test_create_autorizacao_publicada_invalid_cargo(authenticated_client):
     """Verifica create autorizacao publicada invalid cargo."""
     url = reverse("autorizacao-publicada-list")
     payload = {
         "cargo": "00000000-0000-0000-0000-000000000000",
         "autorizacoes": 1,
     }
-    resp = api_client.post(url, payload, format="json")
+    resp = authenticated_client.post(url, payload, format="json")
     # A validação falha durante o create() ao resolver o cargo
     assert resp.status_code == status.HTTP_400_BAD_REQUEST
     assert resp.json() == {
@@ -118,17 +120,17 @@ def test_create_autorizacao_publicada_invalid_cargo(api_client):
     ],
 )
 def test_create_autorizacao_publicada_cargo_tipo_invalido(
-    api_client, valor, mensagem
+    authenticated_client, valor, mensagem
 ):
     """Verifica as mensagens de erro de cargo com valores inválidos."""
     url = reverse("autorizacao-publicada-list")
     payload = {"cargo": valor, "autorizacoes": 1}
-    resp = api_client.post(url, payload, format="json")
+    resp = authenticated_client.post(url, payload, format="json")
     assert resp.status_code == status.HTTP_400_BAD_REQUEST
     assert resp.json() == {"cargo": [mensagem]}
 
 
-def test_patch_autorizacao_publicada_success(api_client):
+def test_patch_autorizacao_publicada_success(authenticated_client):
     """Verifica patch autorizacao publicada success."""
     obj = criar_autorizacao(None, autorizacoes=2, observacao="old")
     url = reverse("autorizacao-publicada-detail", kwargs={"uuid": obj.uuid})
@@ -137,7 +139,7 @@ def test_patch_autorizacao_publicada_success(api_client):
         "data_autorizacao": "2026-01-29",
         "observacao": "nova",
     }
-    resp = api_client.patch(url, payload, format="json")
+    resp = authenticated_client.patch(url, payload, format="json")
     assert resp.status_code == status.HTTP_200_OK
     obj.refresh_from_db()
     assert obj.autorizacoes == 7
@@ -146,16 +148,16 @@ def test_patch_autorizacao_publicada_success(api_client):
     assert resp.json()["cargo"] is None
 
 
-def test_delete_autorizacao_publicada_success(api_client):
+def test_delete_autorizacao_publicada_success(authenticated_client):
     """Verifica delete autorizacao publicada success."""
     obj = criar_autorizacao()
     url = reverse("autorizacao-publicada-detail", kwargs={"uuid": obj.uuid})
-    resp = api_client.delete(url)
+    resp = authenticated_client.delete(url)
     assert resp.status_code == status.HTTP_204_NO_CONTENT
     assert AutorizacaoPublicada.objects.filter(uuid=obj.uuid).count() == 0
 
 
-def test_total_autorizacoes_publicadas_por_ano(api_client):
+def test_total_autorizacoes_publicadas_por_ano(authenticated_client):
     url = reverse("extracao-dados-list")
 
     cargo_a = Cargo.objects.create(nome="Cargo A", codigo=101)
@@ -181,7 +183,7 @@ def test_total_autorizacoes_publicadas_por_ano(api_client):
         cargo=cargo_a, autorizacoes=7, data_autorizacao=None
     )
 
-    resp = api_client.post(
+    resp = authenticated_client.post(
         url,
         {"concurso_uuid": str(concurso.uuid), "anos": [2026, 2025]},
         format="json",
@@ -218,7 +220,7 @@ def test_total_autorizacoes_publicadas_por_ano(api_client):
     ]
 
 
-def test_total_sem_concurso_agrega_todos(api_client):
+def test_total_sem_concurso_agrega_todos(authenticated_client):
     url = reverse("extracao-dados-list")
 
     cargo_a = Cargo.objects.create(nome="Cargo A", codigo=101)
@@ -243,7 +245,7 @@ def test_total_sem_concurso_agrega_todos(api_client):
         cargo=cargo_a, autorizacoes=7, data_autorizacao=None
     )
 
-    resp = api_client.post(url, {}, format="json")
+    resp = authenticated_client.post(url, {}, format="json")
 
     assert resp.status_code == 200, resp.content
     data = resp.json()
@@ -273,7 +275,7 @@ def test_total_sem_concurso_agrega_todos(api_client):
     ]
 
 
-def test_total_autorizacoes_filtra_por_anos(api_client):
+def test_total_autorizacoes_filtra_por_anos(authenticated_client):
     url = reverse("extracao-dados-list")
 
     cargo = Cargo.objects.create(nome="Cargo A", codigo=101)
@@ -290,7 +292,7 @@ def test_total_autorizacoes_filtra_por_anos(api_client):
         cargo=cargo, autorizacoes=30, data_autorizacao=date(2024, 1, 5)
     )
 
-    resp = api_client.post(
+    resp = authenticated_client.post(
         url,
         {"concurso_uuid": str(concurso.uuid), "anos": [2026, 2025]},
         format="json",
@@ -327,7 +329,7 @@ def test_total_autorizacoes_filtra_por_anos(api_client):
     assert "2024" not in data
 
 
-def test_total_sem_anos_retorna_total(api_client):
+def test_total_sem_anos_retorna_total(authenticated_client):
     url = reverse("extracao-dados-list")
 
     cargo = Cargo.objects.create(nome="Cargo A", codigo=101)
@@ -344,7 +346,7 @@ def test_total_sem_anos_retorna_total(api_client):
         cargo=cargo, autorizacoes=5, data_autorizacao=None
     )
 
-    resp = api_client.post(
+    resp = authenticated_client.post(
         url, {"concurso_uuid": str(concurso.uuid)}, format="json"
     )
 
@@ -365,7 +367,7 @@ def test_total_sem_anos_retorna_total(api_client):
 
 
 def test_data_autorizacao_mais_recente_por_cargo_com_multiplos_registros(
-    api_client,
+    authenticated_client,
 ):
     url = reverse("extracao-dados-list")
 
@@ -380,7 +382,7 @@ def test_data_autorizacao_mais_recente_por_cargo_com_multiplos_registros(
         cargo=cargo, autorizacoes=60, data_autorizacao=date(2026, 8, 20)
     )
 
-    resp = api_client.post(
+    resp = authenticated_client.post(
         url,
         {"concurso_uuid": str(concurso.uuid), "anos": [2026]},
         format="json",
@@ -392,17 +394,19 @@ def test_data_autorizacao_mais_recente_por_cargo_com_multiplos_registros(
     assert cargo_data["data_autorizacao"] == "2026-08-20"
 
 
-def test_detalhe_por_id_inteiro_retorna_404(api_client):
+def test_detalhe_por_id_inteiro_retorna_404(authenticated_client):
     """O id interno não é aceito na rota: só o uuid."""
     obj = criar_autorizacao(Cargo.objects.create(nome="Cargo A"))
-    resposta = api_client.get(f"/api/v1/autorizacoes-publicadas/{obj.id}/")
+    resposta = authenticated_client.get(
+        f"/api/v1/autorizacoes-publicadas/{obj.id}/"
+    )
     assert resposta.status_code == status.HTTP_404_NOT_FOUND
 
 
-def test_autorizacao_aceita_e_devolve_cargo_como_uuid(api_client):
+def test_autorizacao_aceita_e_devolve_cargo_como_uuid(authenticated_client):
     """O cargo entra e sai como uuid, sem expor o id interno."""
     cargo = Cargo.objects.create(nome="Cargo A")
-    resposta = api_client.post(
+    resposta = authenticated_client.post(
         reverse("autorizacao-publicada-list"),
         {"cargo": str(cargo.uuid), "autorizacoes": 4},
         format="json",
@@ -413,13 +417,15 @@ def test_autorizacao_aceita_e_devolve_cargo_como_uuid(api_client):
     assert "id" not in corpo
 
 
-def test_lista_de_autorizacoes_nao_cresce_em_queries(api_client):
+def test_lista_de_autorizacoes_nao_cresce_em_queries(authenticated_client):
     """A listagem faz a mesma quantidade de queries com 1 ou 3 itens."""
     url = reverse("autorizacao-publicada-list")
 
     def contar() -> int:
         with CaptureQueriesContext(connection) as ctx:
-            assert api_client.get(url).status_code == status.HTTP_200_OK
+            assert (
+                authenticated_client.get(url).status_code == status.HTTP_200_OK
+            )
         return len(ctx)
 
     criar_autorizacao(Cargo.objects.create(nome="Cargo 1"))

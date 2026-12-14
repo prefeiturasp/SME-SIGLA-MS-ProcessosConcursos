@@ -33,12 +33,17 @@ coverage.xml
 
 # Virtual environments
 .env
+.env.*
 .venv
 env/
 venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Ferramentas de IA / local
+.claude/
+.superpowers/
 
 # IDEs
 .vscode/

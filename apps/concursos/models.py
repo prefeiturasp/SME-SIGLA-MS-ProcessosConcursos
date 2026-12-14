@@ -5,6 +5,8 @@ from django.db import models
 from django.db.models import Q
 
 from concursos.constants import (
+    CONCURSO_PASSO_CHOICES,
+    CONCURSO_PASSO_IDENTIFICACAO,
     CONCURSO_SITUACAO_CHOICES,
     CONCURSO_SITUACAO_INCOMPLETO,
     CONCURSO_STATUS_CHOICES,
@@ -47,6 +49,11 @@ class Concurso(BaseModel):
         choices=CONCURSO_SITUACAO_CHOICES,
         default=CONCURSO_SITUACAO_INCOMPLETO,
         verbose_name="Situação do Concurso",
+    )
+    passo = models.PositiveSmallIntegerField(
+        choices=CONCURSO_PASSO_CHOICES,
+        default=CONCURSO_PASSO_IDENTIFICACAO,
+        verbose_name="Passo do Cadastro",
     )
     data_autorizacao = models.DateField(
         blank=True,

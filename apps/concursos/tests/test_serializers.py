@@ -343,3 +343,31 @@ def test_validate_numero_processo_rejeita_vazio():
     )
     assert serializer.is_valid() is False
     assert "numero_processo" in serializer.errors
+
+
+def test_concurso_serializer_passo_default_atualizacao_e_validacao(
+    cargo_analista,
+):
+    """Passo usa default 1, aceita 2 e 3 e rejeita valores inválidos."""
+    serializer = ConcursoSerializer(
+        data={
+            "nome": "Concurso Passo",
+            "cargos_ids": [str(cargo_analista.uuid)],
+            "numero_processo": "6016202200000100",
+        }
+    )
+    assert serializer.is_valid(), serializer.errors
+    concurso = serializer.save()
+    assert concurso.passo == 1
+
+    for passo in (2, 3):
+        atualizacao = ConcursoSerializer(
+            concurso, data={"passo": passo}, partial=True
+        )
+        assert atualizacao.is_valid(), atualizacao.errors
+        concurso = atualizacao.save()
+        assert concurso.passo == passo
+
+    invalido = ConcursoSerializer(concurso, data={"passo": 4}, partial=True)
+    assert invalido.is_valid() is False
+    assert "passo" in invalido.errors
